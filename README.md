@@ -207,7 +207,39 @@ Amethyst supports configuration via YAML in the home directory. See [Configurati
 
 ## Building Amethyst Locally
 
-If you would like to test your changes locally, Amethyst can be built using [`fastlane`](https://github.com/fastlane/fastlane). Just run the command `fastlane` in the root folder, and the app will be available at `./build/Amethyst.app`. (You may need to provision the app under "Signing & Capabilities" in XCode first.)
+### Prerequisites
+
+- Xcode (with the macOS SDK) and its command line tools.
+- Build tooling installed via [Homebrew](https://brew.sh): `brew bundle` (or `make bootstrap`). This installs [`fastlane`](https://github.com/fastlane/fastlane), [`xcbeautify`](https://github.com/cpisciotta/xcbeautify), and [`swiftlint`](https://github.com/realm/SwiftLint). SwiftLint is **required** — the Xcode target runs it as a build phase, so the build fails if it is not on your `PATH`.
+
+Always build through `Amethyst.xcworkspace` (not the bare `.xcodeproj`); the workspace wires up the Swift Package Manager dependencies.
+
+### Using the Makefile
+
+A `Makefile` wraps the common workflows. Run `make` (or `make help`) to list targets:
+
+| Command | Description |
+|---|---|
+| `make bootstrap` | Install build tools via Homebrew (`brew bundle`). |
+| `make build` | Compile the app (Debug, no code signing) — the fastest dev loop. |
+| `make test` | Build and run the full unit test suite (matches CI). |
+| `make test-one TEST=<Class>[/<method>]` | Run a single test, e.g. `make test-one TEST=TallLayoutTests/testTall`. |
+| `make lint` / `make lint-fix` | Run SwiftLint (and auto-correct). |
+| `make resolve` | Resolve/fetch the Swift Package Manager dependencies. |
+| `make clean` | Clean the build folder and local `./build` artifacts. |
+| `make release` | Build a signed `.app` archive via `fastlane mac` → `./build/Amethyst.app`. |
+
+You may need to provision signing under "Signing & Capabilities" in Xcode before `make release` will produce a signed archive.
+
+> **Note:** run `fastlane mac` (or `make release`), not bare `fastlane` — with no TTY the latter drops into fastlane's interactive lane picker and crashes.
+
+### Dependencies
+
+Swift Package Manager dependencies are pinned in `Package.resolved`. This fork tracks the following notable upgrades over upstream:
+
+- **Sparkle** → `2.9.2` (auto-update framework; includes the 2.9.x security fixes).
+- **RxSwift** → `6.10.2` (Xcode 26 / Swift 6.2 compatibility).
+- **swift-argument-parser** → `1.8.1`.
 
 ## Contributing
 
